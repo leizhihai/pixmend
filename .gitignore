@@ -1,0 +1,6 @@
+node_modules/
+dist/
+server/out/
+server/test/*.jpg
+server/test/*.png
+server/test/*.log
