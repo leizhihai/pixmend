@@ -46,7 +46,7 @@ API：
 |---|---|---|
 | POST | `/api/analyze` | 上传图片（multipart `file`）→ 尺寸/清晰度/噪声/判断 |
 | POST | `/api/enhance` | 上传图片 → 增强，返回 `outputUrl` + `stats` |
-| GET | `/out/<id>.jpg` | 下载增强结果 |
+| GET | `/out/<id>.<ext>` | 下载增强结果（扩展名同输出格式：jpg/png/webp） |
 | GET | `/api/health` | 健康检查 |
 
 ## 小程序

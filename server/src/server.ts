@@ -19,7 +19,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// 静态输出：GET /out/<id>.jpg
+// 静态输出：GET /out/<id>.<ext>（扩展名与输出格式一致：jpg/png/webp）
 app.use("/out", express.static(OUT_DIR, { maxAge: 0 }));
 
 app.get("/api/health", (_req, res) => {
@@ -45,13 +45,15 @@ app.post("/api/enhance", upload.single("file"), async (req, res) => {
 
     const { output, stats } = await enhance(buf, { maxScale, denoise, sharpen });
     const id = crypto.randomBytes(8).toString("hex");
-    const outPath = path.join(OUT_DIR, `${id}.jpg`);
+    // 输出保持原格式（png/webp/jpeg），扩展名必须跟着实际格式走
+    const ext = stats.output.format === "png" ? "png" : stats.output.format === "webp" ? "webp" : "jpg";
+    const outPath = path.join(OUT_DIR, `${id}.${ext}`);
     fs.writeFileSync(outPath, output);
 
     res.json({
       id,
       inputUrl: null,
-      outputUrl: `/out/${id}.jpg`,
+      outputUrl: `/out/${id}.${ext}`,
       stats,
     });
   } catch (e) {
@@ -86,5 +88,5 @@ app.listen(PORT, () => {
   console.log(`pixmend server: http://127.0.0.1:${PORT}`);
   console.log(`  POST /api/enhance  上传图片 → 保真增强`);
   console.log(`  POST /api/analyze  上传图片 → 清晰度/噪声诊断`);
-  console.log(`  GET  /out/<id>.jpg 下载增强结果`);
+  console.log(`  GET  /out/<id>.<jpg|png|webp> 下载增强结果`);
 });

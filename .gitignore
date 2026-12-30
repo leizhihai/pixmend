@@ -4,3 +4,4 @@ server/out/
 server/test/*.jpg
 server/test/*.png
 server/test/*.log
+miniprogram/project.private.config.json
