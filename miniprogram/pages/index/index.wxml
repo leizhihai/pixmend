@@ -1,27 +1,101 @@
+<view class="bg">
+  <view class="glow glow-a"></view>
+  <view class="glow glow-b"></view>
+</view>
+
 <view class="container">
   <view class="hero">
+    <view class="brand-row">
+      <view class="brand-mark">✦</view>
+      <view class="brand-badge">保真画质增强</view>
+    </view>
     <view class="hero-title">画质修复</view>
     <view class="hero-sub">修复低画质模糊 · 不改变画面内容</view>
   </view>
 
   <!-- 未选图 -->
   <view wx:if="{{!src}}" class="picker" bindtap="chooseImage">
-    <view class="picker-icon">＋</view>
+    <view class="picker-orb">
+      <view class="picker-ring"></view>
+      <view class="picker-ring ring-2"></view>
+      <view class="picker-icon">＋</view>
+    </view>
     <view class="picker-text">选择一张模糊的图片</view>
     <view class="picker-hint">支持 JPG / PNG / WEBP，最大 30MB</view>
+    <view class="picker-cta">点击从相册或相机选择</view>
+  </view>
+
+  <!-- 未选图：特色 -->
+  <view wx:if="{{!src}}" class="features">
+    <view class="feature">
+      <view class="feature-icon">◎</view>
+      <view class="feature-title">不改内容</view>
+      <view class="feature-desc">纯光学增强</view>
+    </view>
+    <view class="feature">
+      <view class="feature-icon">⤢</view>
+      <view class="feature-title">2x 放大</view>
+      <view class="feature-desc">Lanczos 重采样</view>
+    </view>
+    <view class="feature">
+      <view class="feature-icon">◐</view>
+      <view class="feature-title">可量化</view>
+      <view class="feature-desc">SSIM 保真度</view>
+    </view>
+  </view>
+
+  <!-- 未选图：效果示意 -->
+  <view wx:if="{{!src}}" class="demo-card">
+    <view class="card-head">
+      <view class="card-title">效果示意</view>
+      <view class="card-tag">原图 vs 修复后</view>
+    </view>
+    <view class="demo-stage">
+      <view class="demo-side">
+        <view class="demo-blur">周末的<br />海边日落</view>
+        <view class="demo-label">原图</view>
+      </view>
+      <view class="demo-divider"></view>
+      <view class="demo-side">
+        <view class="demo-sharp">周末的<br />海边日落</view>
+        <view class="demo-label accent">修复后</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 未选图：三步 -->
+  <view wx:if="{{!src}}" class="steps">
+    <view class="step">
+      <view class="step-no">1</view>
+      <view class="step-text">选图</view>
+    </view>
+    <view class="step-line"></view>
+    <view class="step">
+      <view class="step-no">2</view>
+      <view class="step-text">诊断修复</view>
+    </view>
+    <view class="step-line"></view>
+    <view class="step">
+      <view class="step-no">3</view>
+      <view class="step-text">对比保存</view>
+    </view>
   </view>
 
   <!-- 已选图，处理前 -->
   <view wx:if="{{src && !result}}" class="panel">
     <view class="img-wrap">
       <image class="img" src="{{src}}" mode="widthFix" />
+      <view class="img-badge">待修复</view>
     </view>
     <view class="meta-row" wx:if="{{analysis}}">
       <view class="chip">原图 {{analysis.width}}×{{analysis.height}}</view>
       <view class="chip">清晰度 {{analysis.sharpness}}</view>
       <view class="chip warn" wx:if="{{analysis.noise > 5}}">噪声 {{analysis.noise}}</view>
     </view>
-    <view class="verdict" wx:if="{{analysis}}">{{analysis.verdict}}</view>
+    <view class="verdict-card" wx:if="{{analysis}}">
+      <view class="verdict-dot"></view>
+      <view class="verdict-text">{{analysis.verdict}}</view>
+    </view>
 
     <view class="actions">
       <button class="btn primary" bindtap="enhance" loading="{{busy}}" disabled="{{busy}}">
@@ -45,12 +119,26 @@
       <view class="cmp-label left">原图</view>
       <view class="cmp-label right">修复后</view>
     </view>
+    <view class="slider-hint">← 拖动中间滑块对比 →</view>
 
-    <view class="meta-row">
-      <view class="chip">输出 {{result.stats.output.width}}×{{result.stats.output.height}}</view>
-      <view class="chip good">清晰度 {{result.stats.sharpness.before}} → {{result.stats.sharpness.after}}（{{result.stats.sharpness.gain}}x）</view>
-      <view class="chip {{result.stats.fidelity.ssim >= 0.95 ? 'good' : 'warn'}}">保真度 SSIM {{result.stats.fidelity.ssim}}</view>
-      <view class="chip">PSNR {{result.stats.fidelity.psnr}}dB</view>
+    <view class="stats-grid">
+      <view class="stat">
+        <view class="stat-label">输出尺寸</view>
+        <view class="stat-value">{{result.stats.output.width}}×{{result.stats.output.height}}</view>
+      </view>
+      <view class="stat">
+        <view class="stat-label">清晰度增益</view>
+        <view class="stat-value accent">{{result.stats.sharpness.gain}}x</view>
+        <view class="stat-sub">{{result.stats.sharpness.before}} → {{result.stats.sharpness.after}}</view>
+      </view>
+      <view class="stat">
+        <view class="stat-label">保真度 SSIM</view>
+        <view class="stat-value {{result.stats.fidelity.ssim >= 0.95 ? 'good' : 'warn'}}">{{result.stats.fidelity.ssim}}</view>
+      </view>
+      <view class="stat">
+        <view class="stat-label">PSNR</view>
+        <view class="stat-value">{{result.stats.fidelity.psnr}}dB</view>
+      </view>
     </view>
 
     <view class="verdict">
