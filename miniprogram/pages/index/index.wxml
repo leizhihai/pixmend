@@ -1,155 +1,138 @@
-<view class="bg">
-  <view class="glow glow-a"></view>
-  <view class="glow glow-b"></view>
-</view>
-
-<view class="container">
-  <view class="hero">
-    <view class="brand-row">
-      <view class="brand-mark">✦</view>
-      <view class="brand-badge">保真画质增强</view>
+<view class="page">
+  <!-- 顶栏 -->
+  <view class="topbar">
+    <view class="logo">
+      <view class="logo-mark">◈</view>
+      <view class="logo-text">pixmend</view>
     </view>
-    <view class="hero-title">画质修复</view>
-    <view class="hero-sub">修复低画质模糊 · 不改变画面内容</view>
+    <view class="top-pill">保真增强</view>
   </view>
 
   <!-- 未选图 -->
-  <view wx:if="{{!src}}" class="picker" bindtap="chooseImage">
-    <view class="picker-orb">
-      <view class="picker-ring"></view>
-      <view class="picker-ring ring-2"></view>
-      <view class="picker-icon">＋</view>
+  <block wx:if="{{!src}}">
+    <view class="hero">
+      <view class="hero-kicker">PHOTO RESTORE</view>
+      <view class="hero-title">把模糊的照片<text class="hero-accent">救回来</text></view>
+      <view class="hero-sub">只做光学增强：放大、降噪、锐化。<text class="hero-strong">画面里有什么，还是什么。</text></view>
     </view>
-    <view class="picker-text">选择一张模糊的图片</view>
-    <view class="picker-hint">支持 JPG / PNG / WEBP，最大 30MB</view>
-    <view class="picker-cta">点击从相册或相机选择</view>
-  </view>
 
-  <!-- 未选图：特色 -->
-  <view wx:if="{{!src}}" class="features">
-    <view class="feature">
-      <view class="feature-icon">◎</view>
-      <view class="feature-title">不改内容</view>
-      <view class="feature-desc">纯光学增强</view>
-    </view>
-    <view class="feature">
-      <view class="feature-icon">⤢</view>
-      <view class="feature-title">2x 放大</view>
-      <view class="feature-desc">Lanczos 重采样</view>
-    </view>
-    <view class="feature">
-      <view class="feature-icon">◐</view>
-      <view class="feature-title">可量化</view>
-      <view class="feature-desc">SSIM 保真度</view>
-    </view>
-  </view>
-
-  <!-- 未选图：效果示意 -->
-  <view wx:if="{{!src}}" class="demo-card">
-    <view class="card-head">
-      <view class="card-title">效果示意</view>
-      <view class="card-tag">原图 vs 修复后</view>
-    </view>
-    <view class="demo-stage">
-      <view class="demo-side">
-        <view class="demo-blur">周末的<br />海边日落</view>
-        <view class="demo-label">原图</view>
+    <view class="dropzone" bindtap="chooseImage" hover-class="dropzone-hover">
+      <view class="dz-orbit">
+        <view class="dz-halo"></view>
+        <view class="dz-btn">＋</view>
       </view>
-      <view class="demo-divider"></view>
-      <view class="demo-side">
-        <view class="demo-sharp">周末的<br />海边日落</view>
-        <view class="demo-label accent">修复后</view>
+      <view class="dz-title">选一张模糊的照片</view>
+      <view class="dz-sub">从相册或相机 · JPG / PNG / WEBP · ≤ 30MB</view>
+    </view>
+
+    <view class="compare-demo">
+      <view class="cd-side cd-before">
+        <view class="cd-photo cd-photo-blur"></view>
+        <view class="cd-tag">原图</view>
+      </view>
+      <view class="cd-split">
+        <view class="cd-line"></view>
+        <view class="cd-knob">⇔</view>
+      </view>
+      <view class="cd-side cd-after">
+        <view class="cd-photo cd-photo-sharp"></view>
+        <view class="cd-tag cd-tag-accent">修复后</view>
+      </view>
+      <view class="cd-foot">同一张照片 · 左边原图，右边修复</view>
+    </view>
+
+    <view class="pillars">
+      <view class="pillar">
+        <view class="pillar-icon p-blue">∿</view>
+        <view class="pillar-name">不改内容</view>
+        <view class="pillar-desc">不生成、不脑补</view>
+      </view>
+      <view class="pillar">
+        <view class="pillar-icon p-violet">⤢</view>
+        <view class="pillar-name">2x 放大</view>
+        <view class="pillar-desc">Lanczos 重采样</view>
+      </view>
+      <view class="pillar">
+        <view class="pillar-icon p-green">◉</view>
+        <view class="pillar-name">保真可测</view>
+        <view class="pillar-desc">SSIM / PSNR</view>
       </view>
     </view>
-  </view>
-
-  <!-- 未选图：三步 -->
-  <view wx:if="{{!src}}" class="steps">
-    <view class="step">
-      <view class="step-no">1</view>
-      <view class="step-text">选图</view>
-    </view>
-    <view class="step-line"></view>
-    <view class="step">
-      <view class="step-no">2</view>
-      <view class="step-text">诊断修复</view>
-    </view>
-    <view class="step-line"></view>
-    <view class="step">
-      <view class="step-no">3</view>
-      <view class="step-text">对比保存</view>
-    </view>
-  </view>
+  </block>
 
   <!-- 已选图，处理前 -->
-  <view wx:if="{{src && !result}}" class="panel">
-    <view class="img-wrap">
-      <image class="img" src="{{src}}" mode="widthFix" />
-      <view class="img-badge">待修复</view>
-    </view>
-    <view class="meta-row" wx:if="{{analysis}}">
-      <view class="chip">原图 {{analysis.width}}×{{analysis.height}}</view>
-      <view class="chip">清晰度 {{analysis.sharpness}}</view>
-      <view class="chip warn" wx:if="{{analysis.noise > 5}}">噪声 {{analysis.noise}}</view>
-    </view>
-    <view class="verdict-card" wx:if="{{analysis}}">
-      <view class="verdict-dot"></view>
-      <view class="verdict-text">{{analysis.verdict}}</view>
-    </view>
-
-    <view class="actions">
-      <button class="btn primary" bindtap="enhance" loading="{{busy}}" disabled="{{busy}}">
+  <block wx:if="{{src && !result}}">
+    <view class="panel">
+      <view class="photo-card">
+        <view class="photo-tag">待修复</view>
+        <image class="photo-img" src="{{src}}" mode="widthFix" />
+      </view>
+      <view class="meta-row" wx:if="{{analysis}}">
+        <view class="meta-chip">原图 {{analysis.width}}×{{analysis.height}}</view>
+        <view class="meta-chip">清晰度 {{analysis.sharpness}}</view>
+        <view class="meta-chip" wx:if="{{analysis.noise > 5}}">噪声 {{analysis.noise}}</view>
+      </view>
+      <view class="verdict-card" wx:if="{{analysis}}">
+        <view class="verdict-bar"></view>
+        <view class="verdict-text">{{analysis.verdict}}</view>
+      </view>
+      <button class="btn btn-primary" bindtap="enhance" loading="{{busy}}" disabled="{{busy}}">
         {{busy ? '处理中…' : '一键修复画质'}}
       </button>
-      <button class="btn ghost" bindtap="chooseImage" disabled="{{busy}}">重新选择</button>
+      <button class="btn btn-ghost" bindtap="chooseImage" disabled="{{busy}}">重新选择</button>
+      <view class="note">只做光学增强（放大 + 锐化 + 轻度降噪），不生成也不修改画面内容。</view>
     </view>
-    <view class="tip">只做光学增强（放大 + 锐化 + 轻度降噪），不会生成或修改画面里的内容。</view>
-  </view>
+  </block>
 
-  <!-- 结果：对比滑块 -->
-  <view wx:if="{{result}}" class="panel">
-    <view class="compare" id="compare" bindtouchstart="onTouch" bindtouchmove="onTouch">
-      <image class="cmp-img" src="{{src}}" mode="widthFix" />
-      <view class="cmp-after" style="width: {{split}}%;">
-        <image class="cmp-img cmp-img-after" src="{{result.outputUrl}}" mode="widthFix" />
+  <!-- 结果 -->
+  <block wx:if="{{result}}">
+    <view class="panel">
+      <view class="compare" id="compare" bindtouchstart="onTouch" bindtouchmove="onTouch">
+        <image class="cmp-img" src="{{src}}" mode="widthFix" />
+        <view class="cmp-after" style="width: {{split}}%;">
+          <image class="cmp-img cmp-img-after" src="{{result.outputUrl}}" mode="widthFix" />
+        </view>
+        <view class="cmp-line" style="left: {{split}}%;">
+          <view class="cmp-knob">⇔</view>
+        </view>
+        <view class="cmp-tag left">原图</view>
+        <view class="cmp-tag right">修复后</view>
       </view>
-      <view class="cmp-line" style="left: {{split}}%;">
-        <view class="cmp-handle">⇔</view>
-      </view>
-      <view class="cmp-label left">原图</view>
-      <view class="cmp-label right">修复后</view>
-    </view>
-    <view class="slider-hint">← 拖动中间滑块对比 →</view>
+      <view class="compare-tip">← 左右拖动对比 →</view>
 
-    <view class="stats-grid">
-      <view class="stat">
-        <view class="stat-label">输出尺寸</view>
-        <view class="stat-value">{{result.stats.output.width}}×{{result.stats.output.height}}</view>
+      <view class="result-head">
+        <view class="result-title">修复完成</view>
+        <view class="result-badge">SSIM {{result.stats.fidelity.ssim}}</view>
       </view>
-      <view class="stat">
-        <view class="stat-label">清晰度增益</view>
-        <view class="stat-value accent">{{result.stats.sharpness.gain}}x</view>
-        <view class="stat-sub">{{result.stats.sharpness.before}} → {{result.stats.sharpness.after}}</view>
-      </view>
-      <view class="stat">
-        <view class="stat-label">保真度 SSIM</view>
-        <view class="stat-value {{result.stats.fidelity.ssim >= 0.95 ? 'good' : 'warn'}}">{{result.stats.fidelity.ssim}}</view>
-      </view>
-      <view class="stat">
-        <view class="stat-label">PSNR</view>
-        <view class="stat-value">{{result.stats.fidelity.psnr}}dB</view>
-      </view>
-    </view>
 
-    <view class="verdict">
-      保真度越接近 1，说明增强前后画面内容越一致。本次处理：{{result.stats.applied.denoise ? '轻度降噪 + ' : ''}}锐化 {{result.stats.applied.sharpenAmount}}{{result.stats.upscaled ? ' + ' + result.stats.scale + 'x 放大' : ''}}。
-    </view>
+      <view class="metric">
+        <view class="metric-label">清晰度</view>
+        <view class="metric-row">
+          <view class="metric-from">{{result.stats.sharpness.before}}</view>
+          <view class="metric-arrow">→</view>
+          <view class="metric-to">{{result.stats.sharpness.after}}</view>
+          <view class="metric-gain">×{{result.stats.sharpness.gain}}</view>
+        </view>
+      </view>
+      <view class="metric-grid">
+        <view class="metric-cell">
+          <view class="metric-label">输出</view>
+          <view class="metric-val">{{result.stats.output.width}}×{{result.stats.output.height}}</view>
+        </view>
+        <view class="metric-cell">
+          <view class="metric-label">PSNR</view>
+          <view class="metric-val">{{result.stats.fidelity.psnr}} dB</view>
+        </view>
+      </view>
 
-    <view class="actions">
-      <button class="btn primary" bindtap="saveResult">保存到相册</button>
-      <button class="btn ghost" bindtap="chooseImage">换一张</button>
+      <view class="verdict">
+        内容保真 {{result.stats.fidelity.ssim >= 0.95 ? '很好' : '一般'}}（越接近 1 越一致）。{{result.stats.applied.denoise ? '轻度降噪 + ' : ''}}锐化 {{result.stats.applied.sharpenAmount}}{{result.stats.upscaled ? ' + ' + result.stats.scale + 'x 放大' : ''}}。
+      </view>
+
+      <button class="btn btn-primary" bindtap="saveResult">保存到相册</button>
+      <button class="btn btn-ghost" bindtap="chooseImage">换一张</button>
     </view>
-  </view>
+  </block>
 
   <view wx:if="{{error}}" class="error">{{error}}</view>
 </view>
